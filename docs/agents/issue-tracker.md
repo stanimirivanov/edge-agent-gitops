@@ -1,7 +1,7 @@
 # Issue tracker
 
 Use GitHub Issues through the `gh` CLI. Confirm the owning repository with
-`gh repo view --repo OWNER/REPO --json nameWithOwner` before the first write.
+`gh repo view OWNER/REPO --json nameWithOwner` before the first write.
 Use `--repo OWNER/REPO` for workspace-level and cross-repository commands.
 
 This checkout uses [`stanimirivanov/edge-agent-gitops`](https://github.com/stanimirivanov/edge-agent-gitops/issues).
