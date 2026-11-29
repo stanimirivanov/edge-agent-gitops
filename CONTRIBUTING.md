@@ -2,16 +2,12 @@
 
 ## TL;DR
 
-- Deliver one coherent, independently reviewable GitOps capability per issue
-  and pull request.
-- Use an existing issue when supplied; otherwise include a complete proposed
-  issue in the completion report.
-- Proceed only on local, reversible assumptions. Stop for choices affecting a
-  live target, ownership, state, security, cost, compatibility, or deletion.
-- Keep preview and validation offline. Reconciliation or other external writes
-  require an exact target and explicit authorization.
-- Run `make validate` and report every passed, failed, and unavailable check.
-- Use the exact EdgeAgent milestone titles and name one milestone per issue.
+- Use the installed `mattpocock/skills` through [AGENTS.md](AGENTS.md) for planning,
+  ticketing, test-driven development, and review.
+- Keep rendering and validation offline. Live operations require an exact target
+  and explicit authorization.
+- Run `make validate` and record the outcome of applicable checks.
+- Use the exact EdgeAgent milestone titles.
 
 ## Policy language and sources of truth
 
@@ -25,8 +21,8 @@ Lowercase guidance does not create hidden normative requirements.
 
 | Concern | Canonical source |
 | --- | --- |
-| Contributor workflow and completion | This document |
-| Concise tool-facing policy | [AGENTS.md](AGENTS.md) |
+| Contributor workflow | [Agent skills](AGENTS.md#agent-skills) |
+| Technical and operational requirements | This document |
 | Repository ownership and artifact flow | [Ownership and promotion](docs/architecture/ownership-and-promotion.md) |
 | GitOps engineering rules | [Engineering standards](docs/development/engineering-standards.md) |
 | Durable decisions | [Architecture decisions](docs/decisions/README.md) |
@@ -40,16 +36,10 @@ silently choosing one source.
 
 ## Before starting
 
-A contributor MUST:
-
-- inspect the working tree and preserve unrelated changes;
-- identify one milestone and one observable outcome;
-- identify affected environments, resources, artifact digests, identities,
-  secrets, cost, compatibility, rollout, recovery, and rollback;
-- inspect relevant manifests, tests, policies, documentation, decisions, and
-  source contracts; and
-- determine whether the work is offline preparation or an authorized live
-  operation.
+Read the [ownership and promotion contract](docs/architecture/ownership-and-promotion.md)
+for work affecting an environment, release, or reconciler. Preserve unrelated
+changes. For live work, identify the affected environments, artifact digests,
+identities, state, cost, rollout, and rollback before requesting authorization.
 
 An ADR is required for a durable change to repository ownership, promotion,
 secret handling, deployment topology, environment compatibility, foundational
@@ -70,65 +60,11 @@ Stop and request a decision when missing information can materially change:
 - artifact compatibility, release promotion, rollback, or migration; or
 - the boundary between application, UI, GitOps, and substrate repositories.
 
-State the evidence, viable options, consequences, and safe remaining work.
-
 ## Issue timing and structure
 
-With an issue number, follow its accepted scope and milestone. Without one,
-implement the smallest coherent requested change and print a proposed issue in
-the completion report. Do not create issues, milestones, branches, commits,
-pull requests, releases, registry artifacts, credentials, or infrastructure
-unless explicitly requested.
-
-Every implementation issue uses:
-
-```markdown
-**Repository:** edge-agent-gitops
-**Milestone:** MNN - Outcome
-
-## Goal
-
-Describe the problem and observable result.
-
-## Scope
-
-- Included behavior and boundaries.
-
-## Design decisions
-
-- Assumptions, compatibility, identity, ownership, and ADR links.
-
-## Security and operations
-
-- Trust, secrets, cost, external effects, rollout, recovery, and rollback.
-
-## Acceptance criteria
-
-- [ ] Observable behavior and verification evidence.
-- [ ] Relevant rejection, failure, and recovery behavior.
-- [ ] Documentation and operational effects.
-
-## Verification
-
-- Offline checks and any explicitly authorized live acceptance.
-
-## Out of scope
-
-- Explicit exclusions and deferred work.
-```
-
-Acceptance criteria describe observable behavior and verifiable invariants,
-not implementation activities.
-
-## Pull-request-sized work
-
-A pull request MUST deliver one coherent GitOps outcome, retain recoverability,
-and include manifests, policies, tests, documentation, and recovery behavior
-needed to review that outcome. Split unrelated dependency updates, provider
-profiles, environment additions, promotion automation, and broad refactoring.
-
-Do not add empty environment trees, placeholder manifests, speculative
-abstractions, or configuration for runtime capabilities that do not exist.
+Use the [GitHub tracker conventions](docs/agents/issue-tracker.md) for ticketing.
+Include the exact milestone and the affected environments, evidence, and
+operational constraints relevant to the issue.
 
 ## External operations
 
@@ -185,16 +121,3 @@ Reviewers verify:
   least privilege;
 - important rejection and recovery behavior is tested; and
 - documentation and validation agree with the rendered desired state.
-
-## Completion report
-
-After every work item, print:
-
-1. repository and exact milestone;
-2. proposed GitHub issue title;
-3. complete issue body using the required structure;
-4. assumptions, unresolved questions, and limitations;
-5. verification classified as **passed**, **failed**, or **not run**; and
-6. a suggested imperative `[#N]` commit subject.
-
-This report does not publish an issue, milestone, commit, or pull request.
