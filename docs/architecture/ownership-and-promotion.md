@@ -65,6 +65,11 @@ environment MUST resolve every deployed artifact to an immutable digest.
 Provider profiles MUST promote the same application digests; provider-specific
 rebuilds are prohibited.
 
+Require an image-bound deployment handoff and evidence for the component versions
+that can coexist during rollout. Recheck rollback against the current database
+state. [ADR-0003](../decisions/0003-verify-rollout-and-rollback-compatibility.md)
+defines these compatibility checks.
+
 ## Failure, recovery, and rollback
 
 - A failed offline gate blocks merge and cannot affect a cluster.
