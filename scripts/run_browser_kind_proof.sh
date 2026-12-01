@@ -2,17 +2,24 @@
 # Run only after verifying ownership and readiness through the substrate handoff.
 set -euo pipefail
 
-[[ $# -eq 3 && $1 =~ ^(create|resume)$ ]] || {
-  printf '%s\n' 'Usage: run_browser_kind_proof.sh {create|resume} KUBECONFIG CONTEXT' >&2
+mode=${1:-}
+if ! [[ ( $# -eq 3 && $mode =~ ^(create|resume)$ ) ||
+        ( $# -eq 4 && $mode == seed ) || ( $# -eq 5 && $mode == probe ) ]]; then
+  printf '%s\n' 'Usage: run_browser_kind_proof.sh {create|resume} KUBECONFIG CONTEXT' \
+    '       run_browser_kind_proof.sh seed KUBECONFIG CONTEXT NAMESPACE' \
+    '       run_browser_kind_proof.sh probe KUBECONFIG CONTEXT NAMESPACE RENDER' >&2
   exit 2
-}
-mode=$1
+fi
 kubeconfig=$2
 context=$3
 [[ $context =~ ^kind-edgeagent-browser-[a-z0-9-]+-local$ ]]
 [[ -f $kubeconfig && ! -L $kubeconfig ]]
 tools=${PROFILE_TOOLS:-.local/profile-tools}
-namespace=edgeagent-browser-proof
+namespace=${4:-edgeagent-browser-proof}
+if [[ $mode == seed || $mode == probe ]]; then
+  consumer=${context#kind-}
+  [[ $namespace == "${consumer%-local}-apps" ]]
+fi
 scratch=$(mktemp -d)
 forward=
 cleanup() {
@@ -44,9 +51,7 @@ else
   [[ $existing == "namespace/$namespace" ]]
 fi
 
-"$tools/kubectl" kustomize profiles/browser-proof > "$scratch/rendered.yaml"
-bash scripts/check_browser_profile.sh "$scratch/rendered.yaml" >&2
-if [[ $mode == create ]]; then
+seed_settings() {
   umask 077
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 1 \
     -subj '/CN=browser-proof.test' -addext 'subjectAltName=DNS:browser-proof.test' \
@@ -58,14 +63,28 @@ if [[ $mode == create ]]; then
       'EDGEAGENT_GATEWAY_BROWSER_RESEARCH_DATABASE_URL=postgresql://proof@127.0.0.1:6543/synthetic' \
       'EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_DATABASE_URL=postgresql://proof@127.0.0.1:6543/synthetic'
   } > "$scratch/settings.env"
-
-  kubectl create --field-manager=edgeagent-browser-proof -f "$scratch/rendered.yaml" >&2
   browser create secret tls browser-proof-tls --cert="$scratch/tls.crt" --key="$scratch/tls.key" >&2
   browser create secret generic browser-proof-settings --from-env-file="$scratch/settings.env" >&2
-else
-  # The test origin certificate is public. Reuse it for an explicitly resumed proof.
+}
+
+if [[ $mode == seed ]]; then
+  seed_settings
+  exit 0
+fi
+rendered=$scratch/rendered.yaml
+if [[ $mode == probe ]]; then
+  rendered=$5
   browser get secret browser-proof-tls -o jsonpath='{.data.tls\.crt}' | base64 --decode > "$scratch/tls.crt"
-  kubectl apply --server-side --field-manager=edgeagent-browser-proof -f "$scratch/rendered.yaml" >&2
+else
+  "$tools/kubectl" kustomize profiles/browser-proof > "$rendered"
+  bash scripts/check_browser_profile.sh "$rendered" >&2
+  if [[ $mode == create ]]; then
+    kubectl create --field-manager=edgeagent-browser-proof -f "$rendered" >&2
+    seed_settings
+  else
+    browser get secret browser-proof-tls -o jsonpath='{.data.tls\.crt}' | base64 --decode > "$scratch/tls.crt"
+    kubectl apply --server-side --field-manager=edgeagent-browser-proof -f "$rendered" >&2
+  fi
 fi
 browser rollout status deployment/browser-ui --timeout=100s >&2
 browser rollout status deployment/browser-gateway --timeout=100s >&2
@@ -114,7 +133,7 @@ jq -e 'map(.imageID | split("@")[-1]) == [
     "sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
 ]' "$scratch/images.json" >/dev/null
 
-read -r render_digest _ < <(sha256sum "$scratch/rendered.yaml")
+read -r render_digest _ < <(sha256sum "$rendered")
 jq -n --arg context "$context" --arg revision "$render_digest" --slurpfile images "$scratch/images.json" '{
   kindContext: $context, renderedSha256: $revision, kubernetesVersion: "v1.35.0",
   runningImages: $images[0],

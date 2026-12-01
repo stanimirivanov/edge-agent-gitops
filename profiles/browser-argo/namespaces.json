@@ -1,0 +1,32 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "edgeagent-browser-argo-apps",
+        "labels": {
+          "app.kubernetes.io/managed-by": "edgeagent-browser-argo",
+          "k8s-infrastructure.io/consumer": "edgeagent-browser-argo",
+          "pod-security.kubernetes.io/enforce": "restricted",
+          "pod-security.kubernetes.io/enforce-version": "v1.35"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "edgeagent-browser-argo-releases",
+        "labels": {
+          "app.kubernetes.io/managed-by": "edgeagent-browser-argo",
+          "k8s-infrastructure.io/consumer": "edgeagent-browser-argo",
+          "pod-security.kubernetes.io/enforce": "restricted",
+          "pod-security.kubernetes.io/enforce-version": "v1.35"
+        }
+      }
+    }
+  ]
+}

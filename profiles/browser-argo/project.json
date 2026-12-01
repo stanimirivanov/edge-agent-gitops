@@ -1,0 +1,21 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "AppProject",
+  "metadata": {
+    "name": "signed-browser",
+    "namespace": "edgeagent-browser-argo-gitops-system"
+  },
+  "spec": {
+    "description": "Reconcile the signed browser fixture in one delegated namespace",
+    "sourceRepos": ["https://github.com/stanimirivanov/edge-agent-gitops.git"],
+    "destinations": [
+      {"server": "https://kubernetes.default.svc", "namespace": "edgeagent-browser-argo-apps"}
+    ],
+    "clusterResourceWhitelist": [],
+    "namespaceResourceWhitelist": [
+      {"group": "", "kind": "ConfigMap"},
+      {"group": "", "kind": "Service"},
+      {"group": "apps", "kind": "Deployment"}
+    ]
+  }
+}
