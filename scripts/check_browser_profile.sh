@@ -6,14 +6,23 @@ tools=${PROFILE_TOOLS:-.local/profile-tools}
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
+profile=browser-proof
+sign_in=false
+if [[ ${1:-} == --sign-in ]]; then
+  profile=browser-sign-in
+  sign_in=true
+  shift
+fi
+printf '{"browser_sign_in":%s}\n' "$sign_in" > "$scratch/mode.json"
+
 if [[ $# -eq 1 ]]; then
   rendered=$1
 elif [[ $# -eq 0 ]]; then
   rendered="$scratch/rendered.yaml"
-  "$tools/kubectl" kustomize profiles/browser-proof > "$rendered"
-  "$tools/kubectl" kustomize profiles/browser-proof | cmp "$rendered" -
+  "$tools/kubectl" kustomize "profiles/$profile" > "$rendered"
+  "$tools/kubectl" kustomize "profiles/$profile" | cmp "$rendered" -
 else
-  printf '%s\n' 'Usage: check_browser_profile.sh [rendered.yaml]' >&2
+  printf '%s\n' 'Usage: check_browser_profile.sh [--sign-in] [rendered.yaml]' >&2
   exit 2
 fi
 
@@ -29,4 +38,4 @@ uv run --locked python -m scripts.verify_gateway_release \
   -schema-location "$tools/schemas/{{.ResourceKind}}{{.KindSuffix}}.json" "$rendered"
 "$tools/gitleaks" stdin --redact --no-banner < "$rendered"
 "$tools/conftest" test --no-color --combine --policy policy/browser-proof.rego \
-  --data "$scratch/releases.json" "$rendered"
+  --data "$scratch/releases.json" --data "$scratch/mode.json" "$rendered"

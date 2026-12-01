@@ -72,9 +72,9 @@ were gone.
 
 ## Evidence scope
 
-The profile qualifies loopback isolation and the signed-out route.
-Application sign-in, owner reads, stable ingress, network policy and
-database compatibility require separate qualification. The proof uses
-invented identities and owner settings.
+The profile qualifies loopback isolation and the signed-out route. The
+[sign-in overlay](browser-sign-in-proof.md) covers Keycloak and authorized
+synthetic reads. Stable ingress, network policy, and database compatibility
+require separate qualification.
 
 [provider]: https://github.com/stanimirivanov/k8s-infrastructure/blob/70e0570314f133b5ac59a3b296b15d9f52de59a5/docs/isolated-local-consumers.md

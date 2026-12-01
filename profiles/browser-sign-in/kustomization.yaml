@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../browser-proof
+patches:
+  - path: gateway-fixture.yaml
+  - patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: edgeagent-browser-proof
+        labels:
+          edgeagent.io/browser-proof: sign-in

@@ -28,5 +28,6 @@ docs:
 
 browser-profile:
 	bash scripts/check_browser_profile.sh
+	bash scripts/check_browser_profile.sh --sign-in
 
 validate: check test docs browser-profile
