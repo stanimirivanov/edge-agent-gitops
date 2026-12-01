@@ -1,0 +1,132 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: browser-gateway
+spec:
+  template:
+    spec:
+      hostAliases:
+        - ip: "127.0.0.1"
+          hostnames: [keycloak-proof.test]
+      securityContext:
+        fsGroup: 65532
+      initContainers:
+        - name: restore-market-fixture
+          image: docker.io/library/nginx@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55
+          command: [/bin/sh, -ec, 'mkdir -p "$MARKET_ROOT"; tar -xzf /input/market.tgz -C "$MARKET_ROOT"']
+          env:
+            - name: MARKET_ROOT
+              valueFrom:
+                secretKeyRef: {name: browser-proof-settings, key: EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_ROOT}
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 16Mi}
+            limits: {cpu: 250m, memory: 64Mi}
+          volumeMounts:
+            - {name: market-fixture, mountPath: /tmp}
+            - {name: retained-fixture, mountPath: /input, readOnly: true}
+      containers:
+        - name: gateway
+          env:
+            - {name: EDGEAGENT_GATEWAY_BROWSER_ORIGIN, value: "https://browser-proof.test:8443"}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_SCOPE, value: operator}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_ISSUER, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_URL, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_API_AUDIENCE, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CLIENT_ID, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_LOGIN_CLIENT_ID, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_SUBJECTS, $patch: delete}
+            - name: EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CA_PEM
+              valueFrom:
+                secretKeyRef: {name: browser-proof-ca, key: ca.crt}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_RESEARCH_SCHEMA, $patch: delete}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_ROOT, $patch: delete}
+          volumeMounts:
+            - {mountPath: /var/edgeagent/market-data, $patch: delete}
+            - {name: market-fixture, mountPath: /tmp}
+        - name: keycloak
+          image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+          args:
+            - start-dev
+            - --import-realm
+            - --http-enabled=false
+            - --http-host=127.0.0.1
+            - --https-port=9443
+            - --hostname=https://keycloak-proof.test:9443
+            - --hostname-strict=true
+            - --https-certificate-file=/etc/browser-proof-tls/tls.crt
+            - --https-certificate-key-file=/etc/browser-proof-tls/tls.key
+          env:
+            - {name: JAVA_OPTS_KC_HEAP, value: "-Xms128m -Xmx384m"}
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: "2", memory: 768Mi}
+          volumeMounts:
+            - {name: test-tls, mountPath: /etc/browser-proof-tls, readOnly: true}
+            - name: test-realm
+              mountPath: /opt/keycloak/data/import/gateway-631-realm.json
+              subPath: realm.json
+              readOnly: true
+        - name: postgres
+          image: docker.io/library/postgres@sha256:1a0c23d53c1ad77468c8653fa6eed4f4105cfbef9e6f027bc1dfeb16949a8c29
+          args: [postgres, -c, "listen_addresses=127.0.0.1"]
+          env:
+            - {name: POSTGRES_USER, value: edgeagent}
+            - {name: POSTGRES_DB, value: edgeagent}
+            - {name: PGDATA, value: /var/lib/postgresql/fixture}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: browser-proof-settings, key: POSTGRES_PASSWORD}
+          readinessProbe:
+            exec: {command: [pg_isready, -h, "127.0.0.1", -U, edgeagent]}
+          securityContext:
+            runAsUser: 70
+            runAsGroup: 70
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - {name: postgres-data, mountPath: /var/lib/postgresql}
+            - {name: postgres-socket, mountPath: /var/run/postgresql}
+            - {name: postgres-tmp, mountPath: /tmp}
+            - {name: retained-fixture, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+        - name: projector
+          image: ghcr.io/stanimirivanov/edge-agent-audit-projector@sha256:3b8b068638fd666455566cbcc56397c8aebf7822f7dae5a815801326ec8e0f90
+          args: [serve]
+          env:
+            - {name: EDGEAGENT_PROJECTOR_SCOPE, value: operator}
+            - {name: EDGEAGENT_PROJECTOR_LISTEN, value: "127.0.0.1:19090"}
+            - name: EDGEAGENT_POSTGRES_URL
+              valueFrom:
+                secretKeyRef: {name: browser-proof-settings, key: EDGEAGENT_POSTGRES_URL}
+            - name: EDGEAGENT_PROJECTOR_SCHEMA
+              valueFrom:
+                secretKeyRef: {name: browser-proof-settings, key: EDGEAGENT_PROJECTOR_SCHEMA}
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+      volumes:
+        - {name: postgres-data, emptyDir: {sizeLimit: 256Mi}}
+        - {name: postgres-socket, emptyDir: {sizeLimit: 4Mi}}
+        - {name: postgres-tmp, emptyDir: {sizeLimit: 16Mi}}
+        - {name: test-realm, secret: {secretName: browser-proof-realm}}
+        - {name: retained-fixture, secret: {secretName: browser-proof-retained}}

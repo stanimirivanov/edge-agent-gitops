@@ -1,0 +1,59 @@
+{
+  "chromium": "159.0.8154.6",
+  "signIn": "authenticated",
+  "researchStatus": 200,
+  "outcome": {
+    "requestId": "qualification",
+    "ranking": [
+      {
+        "instrument": "00000000000000000000000000000001",
+        "score_ppm": 40502
+      }
+    ]
+  },
+  "signOutStatus": 204,
+  "readAfterSignOut": 401,
+  "kindContext": "kind-edgeagent-browser-19-local",
+  "renderedSha256": "dbfddd776e2a4a561814742dac0e7021835e3ad723c769f06ec1e7089ba1b1d5",
+  "kubernetesVersion": "v1.35.0",
+  "runningImages": [
+    {
+      "name": "gateway",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+    },
+    {
+      "name": "keycloak",
+      "imageID": "quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3"
+    },
+    {
+      "name": "postgres",
+      "imageID": "docker.io/library/postgres@sha256:1a0c23d53c1ad77468c8653fa6eed4f4105cfbef9e6f027bc1dfeb16949a8c29"
+    },
+    {
+      "name": "projector",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-audit-projector@sha256:3b8b068638fd666455566cbcc56397c8aebf7822f7dae5a815801326ec8e0f90"
+    },
+    {
+      "name": "proxy",
+      "imageID": "docker.io/library/nginx@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55"
+    },
+    {
+      "name": "ui",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+    }
+  ],
+  "observedOn": "2026-12-01",
+  "namespace": "edgeagent-browser-proof",
+  "releaseTags": {
+    "gateway": "v0.1.0",
+    "ui": "v0.1.0"
+  },
+  "backendSourceRevision": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+  "provider": {
+    "repository": "https://github.com/stanimirivanov/k8s-infrastructure",
+    "revision": "70e0570314f133b5ac59a3b296b15d9f52de59a5",
+    "profile": "isolated-argo-local",
+    "kindVersion": "v0.31.0",
+    "nodeImage": "kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f"
+  }
+}
