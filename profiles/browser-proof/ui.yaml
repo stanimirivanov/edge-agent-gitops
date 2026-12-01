@@ -16,7 +16,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: ui
-          image: ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317
+          image: ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23
           ports:
             - {name: http, containerPort: 8080}
           securityContext:
