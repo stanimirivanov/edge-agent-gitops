@@ -1,0 +1,101 @@
+{
+  "allowPrivilegeEscalation": false,
+  "command": [
+    "/edgeagent-service",
+    "serve-browser"
+  ],
+  "configuration": {
+    "fixed": {
+      "EDGEAGENT_GATEWAY_BROWSER_AUTH_MODE": "session",
+      "EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_BINARY": "/edgeagent-owner/edgeagent-market-data",
+      "EDGEAGENT_GATEWAY_BROWSER_RESEARCH_BINARY": "/edgeagent-owner/edgeagent-research"
+    },
+    "optional": [
+      "EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CA_PEM",
+      "EDGEAGENT_GATEWAY_OTLP_ENDPOINT"
+    ],
+    "required": [
+      "EDGEAGENT_GATEWAY_BROWSER_ORIGIN",
+      "EDGEAGENT_GATEWAY_BROWSER_LISTEN",
+      "EDGEAGENT_GATEWAY_BROWSER_SCOPE",
+      "EDGEAGENT_GATEWAY_BROWSER_AUDIENCE",
+      "EDGEAGENT_GATEWAY_BROWSER_ISSUER",
+      "EDGEAGENT_GATEWAY_BROWSER_API_AUDIENCE",
+      "EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_URL",
+      "EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CLIENT_ID",
+      "EDGEAGENT_GATEWAY_BROWSER_LOGIN_CLIENT_ID",
+      "EDGEAGENT_GATEWAY_BROWSER_SUBJECTS",
+      "EDGEAGENT_GATEWAY_PROJECTOR_URL",
+      "EDGEAGENT_GATEWAY_BROWSER_RESEARCH_SCHEMA",
+      "EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_ROOT"
+    ],
+    "secretReferences": [
+      "EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CLIENT_SECRET",
+      "EDGEAGENT_GATEWAY_BROWSER_LOGIN_CLIENT_SECRET",
+      "EDGEAGENT_GATEWAY_BROWSER_RESEARCH_DATABASE_URL",
+      "EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_DATABASE_URL"
+    ]
+  },
+  "dependencies": {
+    "auditProjector": {
+      "endpoint": "loopback-http",
+      "scope": "configured-research-scope"
+    },
+    "keycloak": {
+      "clients": [
+        "authorization-code-pkce",
+        "token-introspection"
+      ],
+      "realm": "dedicated",
+      "scheme": "https"
+    },
+    "marketData": {
+      "database": "loopback-postgresql",
+      "review": "current-browser-outcome",
+      "rootEnvironment": "EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_ROOT",
+      "rootWritable": true,
+      "schema": "owner-prepared"
+    },
+    "research": {
+      "database": "loopback-postgresql",
+      "grant": "current-browser-outcome",
+      "schema": "owner-prepared"
+    }
+  },
+  "dropCapabilities": [
+    "ALL"
+  ],
+  "lifecycle": {
+    "listenerReadiness": "pod-local-tcp",
+    "runsMigrations": false,
+    "shutdown": "graceful",
+    "shutdownSignals": [
+      "SIGTERM",
+      "SIGINT"
+    ]
+  },
+  "listener": {
+    "addressEnvironment": "EDGEAGENT_GATEWAY_BROWSER_LISTEN",
+    "bind": "loopback",
+    "protocol": "http"
+  },
+  "profile": "browser-session",
+  "proxy": {
+    "cache": false,
+    "originEnvironment": "EDGEAGENT_GATEWAY_BROWSER_ORIGIN",
+    "pathPrefix": "/browser/v1/",
+    "placement": "gateway-pod",
+    "preserveCallbackQuery": true,
+    "preserveMultipleSetCookieHeaders": true,
+    "sameOrigin": true,
+    "scheme": "https"
+  },
+  "readOnlyRootFilesystem": true,
+  "runAsGroup": 65532,
+  "runAsUser": 65532,
+  "sessions": {
+    "replicas": 1,
+    "restartsRequireSignIn": true,
+    "storage": "process-memory"
+  }
+}

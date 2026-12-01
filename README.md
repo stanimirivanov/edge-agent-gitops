@@ -94,6 +94,12 @@ Use the [UI release acceptance gate](docs/development/ui-release-acceptance.md)
 to verify a selected UI digest and its deployment handoff before proposing
 promotion. The offline regression suite uses the signed UI v0.1.0 release.
 
+## Gateway release acceptance
+
+Use the [Gateway release acceptance gate](docs/development/gateway-release-acceptance.md)
+to verify the signed image, browser runtime, and both schema pins against the
+authenticated UI handoff. The offline regression suite uses both v0.1.0 releases.
+
 ## License
 
 See [LICENSE](LICENSE).
