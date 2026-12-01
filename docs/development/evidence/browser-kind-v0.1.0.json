@@ -1,0 +1,41 @@
+{
+  "kindContext": "kind-edgeagent-browser-17-retry-local",
+  "renderedSha256": "3b65f0dcd1c2ab5fd5f8572f62d7631f31966970f9d6645e41726544c58148ff",
+  "kubernetesVersion": "v1.35.0",
+  "runningImages": [
+    {
+      "name": "gateway",
+      "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+    },
+    {
+      "name": "ui",
+      "image": "sha256:1c6add07d053d0be961faafcc187d3300bea57aeb38f99a51a6bab544c22de3b",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+    }
+  ],
+  "sameOrigin": {
+    "research": 200,
+    "session": 401,
+    "response": "sign_in_required",
+    "cacheControl": "no-store"
+  },
+  "separatePod": {
+    "proxyPortReachable": true,
+    "gatewayListenerReachable": false
+  },
+  "observedOn": "2026-12-01",
+  "namespace": "edgeagent-browser-proof",
+  "provider": {
+    "repository": "https://github.com/stanimirivanov/k8s-infrastructure",
+    "revision": "70e0570314f133b5ac59a3b296b15d9f52de59a5",
+    "profile": "isolated-argo-local",
+    "kindVersion": "v0.31.0",
+    "nodeImage": "kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f"
+  },
+  "releaseTags": {
+    "gateway": "v0.1.0",
+    "ui": "v0.1.0"
+  },
+  "cleanup": "provider-verified removal"
+}

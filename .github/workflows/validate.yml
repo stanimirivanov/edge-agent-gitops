@@ -48,6 +48,8 @@ jobs:
           printf '%s  %s\n' a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033 "$archive" | sha256sum --check
           tar -xzf "$archive" -C "$cli_dir" --strip-components=2 gh_2.106.0_linux_amd64/bin/gh
           echo "$cli_dir" >> "$GITHUB_PATH"
+      - name: Install pinned browser profile validators
+        run: bash scripts/install_profile_tools.sh .local/profile-tools
       - name: Check formatting
         run: uv run --locked ruff format --check .
       - name: Lint harness
@@ -58,3 +60,5 @@ jobs:
         run: uv run --locked python -m unittest discover -s tests -v
       - name: Validate documentation
         run: uv run --locked python -m scripts.check_docs
+      - name: Validate rendered browser proof
+        run: make browser-profile

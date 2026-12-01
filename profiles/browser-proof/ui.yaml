@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: browser-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: browser-ui}
+  template:
+    metadata:
+      labels: {app: browser-ui}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ui
+          image: ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 96Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          volumeMounts:
+            - {name: ui-tmp, mountPath: /tmp}
+      volumes:
+        - {name: ui-tmp, emptyDir: {sizeLimit: 16Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: browser-ui
+spec:
+  type: ClusterIP
+  selector: {app: browser-ui}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
