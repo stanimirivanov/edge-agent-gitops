@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "component": "edge-agent-ui",
+  "source": {
+    "repository": "https://github.com/stanimirivanov/edge-agent-ui",
+    "revision": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3",
+    "tag": "v0.1.0"
+  },
+  "image": {
+    "repository": "ghcr.io/stanimirivanov/edge-agent-ui",
+    "digest": "sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23",
+    "platform": "linux/amd64"
+  },
+  "browserApiContracts": [
+    {
+      "contract": "edgeagent.gateway.browser.research-outcome",
+      "version": "1.0.0",
+      "sha256": "834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0"
+    },
+    {
+      "contract": "edgeagent.gateway.browser.session",
+      "version": "1.0.0",
+      "sha256": "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+    }
+  ],
+  "runtime": {
+    "httpPort": 8080,
+    "healthPath": "/healthz",
+    "runAsUser": 10001,
+    "runAsGroup": 10001,
+    "readOnlyRootFilesystem": true,
+    "writableTmpPath": "/tmp",
+    "gatewayPathPrefix": "/browser/"
+  }
+}
