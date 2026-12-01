@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Run only against the verified, freshly delegated proof cluster.
 set -euo pipefail
+source scripts/browser_routing_probe.sh
 
-[[ $# -eq 1 ]] || { echo 'Usage: run_browser_argo_proof.sh PRIVATE_KUBECONFIG' >&2; exit 2; }
+if [[ $# -ne 1 && $# -ne 4 ]]; then
+  echo 'Usage: run_browser_argo_proof.sh PRIVATE_KUBECONFIG [PROFILE RELEASE_SELECTION TRUSTED_ROOT]' >&2
+  exit 2
+fi
 kubeconfig=$1
 [[ -f $kubeconfig && ! -L $kubeconfig ]]
 tools=${PROFILE_TOOLS:-.local/profile-tools}
-profile=profiles/browser-argo
+profile=${2:-profiles/browser-argo}
+release_args=()
+if [[ $# -eq 4 ]]; then release_args=(--selection "$3" --trusted-root "$4"); fi
 consumer=edgeagent-browser-argo
 system=$consumer-gitops-system
 namespace=$consumer-apps
@@ -14,6 +20,9 @@ context=kind-$consumer-local
 app=signed-browser-v010
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
+mkdir "$scratch/profile"
+cp -- "$profile"/{project,application,namespaces,delegation}.json "$scratch/profile/"
+profile=$scratch/profile
 
 kl() { timeout 30 "$tools/kubectl" --kubeconfig "$kubeconfig" --context "$context" "$@"; }
 argo() { kl -n "$system" "$@"; }
@@ -28,8 +37,9 @@ kl get namespace "$namespace" -o json | jq -e --arg owner "$consumer" '
   .metadata.labels["k8s-infrastructure.io/consumer"] == $owner
   and .metadata.labels["pod-security.kubernetes.io/enforce"] == "restricted"
 ' >/dev/null
-bash scripts/check_browser_argo.sh "$profile" "$scratch/desired.yaml" >&2
-revision=$(jq -er '.spec.source.targetRevision' "$profile/application.json")
+bash scripts/check_browser_argo.sh "${release_args[@]}" "$profile" "$scratch/desired.yaml" \
+  "$scratch/releases.json" >&2
+revision=$(jq -er '.revision' "$scratch/releases.json")
 
 bash scripts/run_browser_kind_proof.sh seed "$kubeconfig" "$context" "$namespace" >&2
 argo create -f "$profile/project.json" -f "$profile/application.json" >&2
@@ -106,11 +116,13 @@ kl -n "$namespace" get -f "$scratch/desired.yaml" -o json | jq -e --arg app "$ap
   (.items | length) == 5
   and all(.items[]; (.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") | startswith($app + ":"))
 ' >/dev/null
-bash scripts/run_browser_kind_proof.sh probe "$kubeconfig" "$context" "$namespace" \
-  "$scratch/desired.yaml" > "$scratch/probes.json"
+probe_browser "$kubeconfig" "$context" "$namespace" "$scratch/desired.yaml" \
+  "$scratch/releases.json" > "$scratch/probes.json"
 
-jq --arg app "$app" --arg revision "$revision" --arg namespace "$namespace" '
+jq --arg app "$app" --arg revision "$revision" --arg namespace "$namespace" \
+  --slurpfile releases "$scratch/releases.json" '
   . + {namespace:$namespace, argo:{application:$app, revision:$revision, before:"OutOfSync",
     operation:"manual", prune:false, sync:"Synced", health:"Healthy", trackedResources:5,
-    refusedDestination:true, refusedClusterKind:"Namespace"}}
+    refusedDestination:true, refusedClusterKind:"Namespace"},
+    releaseSelection:($releases[0] | {profileTree, images, releaseTags, sourceRevisions})}
 ' "$scratch/probes.json"
