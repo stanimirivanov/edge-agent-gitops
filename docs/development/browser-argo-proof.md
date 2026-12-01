@@ -67,7 +67,9 @@ The retry verified the existing AppProject and Application specs and reused
 the existing synthetic settings and unexpired TLS certificate. After a
 comparison refresh, the controller observed the pinned revision without
 deploying either workload. The retained result records the manual sync and
-the signed-out HTTPS and loopback probes.
+the signed-out HTTPS and loopback probes. Use the
+[transition gate](browser-transition-gate.md) to review digest promotions and
+rollbacks for this fixture.
 
 Keep the qualification JSON and safe status diagnostics on failure.
 Inspect the exact owned target before retrying. The provider's distinct
