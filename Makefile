@@ -1,4 +1,4 @@
-.PHONY: help fmt fmt-check check test docs browser-profile validate
+.PHONY: help fmt fmt-check check test docs browser-profile browser-argo validate
 
 help:
 	@echo edge-agent-gitops engineering command surface
@@ -8,6 +8,7 @@ help:
 	@echo "  make test       Run the repository tests"
 	@echo "  make docs       Validate local documentation links"
 	@echo "  make browser-profile  Validate the rendered browser proof offline"
+	@echo "  make browser-argo     Validate the scoped Argo CD composition offline"
 	@echo "  make validate   Run every repository-local check"
 
 fmt:
@@ -30,4 +31,7 @@ browser-profile:
 	bash scripts/check_browser_profile.sh
 	bash scripts/check_browser_profile.sh --sign-in
 
-validate: check test docs browser-profile
+browser-argo:
+	bash scripts/check_browser_argo.sh
+
+validate: check test docs browser-profile browser-argo

@@ -42,3 +42,16 @@ done <<'SCHEMAS'
 99301bb4ecb85094c9708ee076b5bdcc23465a1352dd0f1d9189e39d2fbeeac3 namespace
 14bf6e296c189e0414464c734c384a53dd2e0aae12589b030340f6079e7473b4 configmap
 SCHEMAS
+
+# Same API asset and digest as the provider's pinned Argo CD 3.5.2 selection.
+fetch https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.2/manifests/install.yaml \
+  9a87f2b3e14c278f12501eb0ef5c3955b27cf05370ca425381c6a908cf85a5c5 "$staging/argocd.yaml"
+"$destination/conftest" parse "$staging/argocd.yaml" > "$staging/argocd.json"
+for kind in Application AppProject; do
+  jq -e --arg kind "$kind" '
+    [ .[] | select(.kind == "CustomResourceDefinition" and .spec.group == "argoproj.io"
+      and .spec.names.kind == $kind) | .spec.versions[]
+      | select(.name == "v1alpha1" and .served) | .schema.openAPIV3Schema ]
+    | if length == 1 then .[0] else error("Expected one served Argo CD schema") end
+  ' "$staging/argocd.json" > "$destination/schemas/${kind,,}-argoproj-v1alpha1.json"
+done

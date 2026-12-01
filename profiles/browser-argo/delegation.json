@@ -1,0 +1,5 @@
+{
+  "consumer": "edgeagent-browser-argo",
+  "workloadNamespaces": ["edgeagent-browser-argo-apps"],
+  "approvedTemplates": ["browser-qualification"]
+}

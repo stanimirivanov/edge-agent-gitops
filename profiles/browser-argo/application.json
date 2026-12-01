@@ -1,0 +1,30 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "name": "signed-browser-v010",
+    "namespace": "edgeagent-browser-argo-gitops-system"
+  },
+  "spec": {
+    "project": "signed-browser",
+    "source": {
+      "repoURL": "https://github.com/stanimirivanov/edge-agent-gitops.git",
+      "targetRevision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+      "path": "profiles/browser-proof",
+      "kustomize": {
+        "namespace": "edgeagent-browser-argo-apps",
+        "patches": [
+          {
+            "target": {"version": "v1", "kind": "Namespace", "name": "edgeagent-browser-proof"},
+            "patch": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: edgeagent-browser-proof\n$patch: delete\n"
+          }
+        ]
+      }
+    },
+    "destination": {
+      "server": "https://kubernetes.default.svc",
+      "namespace": "edgeagent-browser-argo-apps"
+    },
+    "syncPolicy": {"syncOptions": ["FailOnSharedResource=true"]}
+  }
+}

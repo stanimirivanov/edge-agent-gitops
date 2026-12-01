@@ -11,6 +11,7 @@ one change. Accepted decisions are binding until a later ADR supersedes them.
 | [ADR-0002](0002-support-linux-development-hosts.md) | Accepted | Support Linux development hosts. |
 | [ADR-0003](0003-verify-rollout-and-rollback-compatibility.md) | Accepted | Verify rollout and rollback compatibility. |
 | [ADR-0004](0004-validate-browser-profile-offline.md) | Accepted | Validate the browser profile offline. |
+| [ADR-0005](0005-scope-browser-reconciliation-to-one-namespace.md) | Accepted | Scope browser reconciliation to one namespace. |
 
 ## When to write an ADR
 

@@ -1,0 +1,56 @@
+{
+  "kindContext": "kind-edgeagent-browser-argo-local",
+  "renderedSha256": "d3922d4cf0ab759988e840d3a1c2a19789ee6665a4239c616876ffa9b964ce17",
+  "kubernetesVersion": "v1.35.0",
+  "runningImages": [
+    {
+      "name": "gateway",
+      "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+    },
+    {
+      "name": "ui",
+      "image": "sha256:1c6add07d053d0be961faafcc187d3300bea57aeb38f99a51a6bab544c22de3b",
+      "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+    }
+  ],
+  "sameOrigin": {
+    "research": 200,
+    "session": 401,
+    "response": "sign_in_required",
+    "cacheControl": "no-store"
+  },
+  "separatePod": {
+    "proxyPortReachable": true,
+    "gatewayListenerReachable": false
+  },
+  "namespace": "edgeagent-browser-argo-apps",
+  "argo": {
+    "application": "signed-browser-v010",
+    "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+    "before": "OutOfSync",
+    "operation": "manual",
+    "prune": false,
+    "sync": "Synced",
+    "health": "Healthy",
+    "trackedResources": 5,
+    "refusedDestination": true,
+    "refusedClusterKind": "Namespace"
+  },
+  "observedOn": "2026-12-02",
+  "provider": {
+    "repository": "https://github.com/stanimirivanov/k8s-infrastructure",
+    "baseRevision": "70e0570314f133b5ac59a3b296b15d9f52de59a5",
+    "revision": "0eeeacb908e4076f39275ec8b2bfc98123549db0",
+    "profile": "isolated-argo-local",
+    "kindVersion": "v0.31.0",
+    "nodeImage": "kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f",
+    "argocdVersion": "v3.5.2",
+    "discoveryMode": "normal"
+  },
+  "releaseTags": {
+    "gateway": "v0.1.0",
+    "ui": "v0.1.0"
+  },
+  "cleanup": "disposable target retained"
+}
