@@ -72,7 +72,9 @@ packaging tool before manifests exist.
 Prerequisites:
 
 - Python 3.13;
-- [uv](https://docs.astral.sh/uv/) 0.12.18; and
+- [uv](https://docs.astral.sh/uv/) 0.12.18;
+- [GitHub CLI](https://github.com/cli/cli/releases/tag/v2.106.0) 2.106.0 for
+  offline attestation verification; and
 - GNU Make for the convenience command surface.
 
 Install and run all checks:
@@ -85,6 +87,12 @@ make validate
 See the [contributor workflow](CONTRIBUTING.md),
 [engineering standards](docs/development/engineering-standards.md), and
 [milestones](docs/roadmap/milestones.md) before proposing desired state.
+
+## UI release acceptance
+
+Use the [UI release acceptance gate](docs/development/ui-release-acceptance.md)
+to verify a selected UI digest and its deployment handoff before proposing
+promotion. The offline regression suite uses the signed UI v0.1.0 release.
 
 ## License
 
