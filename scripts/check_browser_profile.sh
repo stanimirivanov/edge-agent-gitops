@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Verify one rendered browser profile without consulting a cluster or registry.
 set -euo pipefail
+source scripts/browser_render_checks.sh
 
 tools=${PROFILE_TOOLS:-.local/profile-tools}
 scratch=$(mktemp -d)
@@ -34,8 +35,4 @@ uv run --locked python -m scripts.verify_gateway_release \
   --ui-image ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23 \
   --ui-tag v0.1.0 --ui-source-revision 395a07ef8d97fb4aa2f3950e1d2450544b42f2d3 > "$scratch/releases.json"
 
-"$tools/kubeconform" -strict -summary -kubernetes-version 1.35.0 \
-  -schema-location "$tools/schemas/{{.ResourceKind}}{{.KindSuffix}}.json" "$rendered"
-"$tools/gitleaks" stdin --redact --no-banner < "$rendered"
-"$tools/conftest" test --no-color --combine --policy policy/browser-proof.rego \
-  --data "$scratch/releases.json" --data "$scratch/mode.json" "$rendered"
+check_browser_render "$rendered" "$scratch/releases.json" "$scratch/mode.json"

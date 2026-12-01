@@ -28,6 +28,25 @@ options to that Git commit and compares the resulting five workloads with
 the accepted render, scoped to the delegated namespace. The source Namespace
 belongs to the bootstrap boundary described in [ADR-0005][decision].
 
+## Verify a second signed UI release
+
+Keep the checked-in AppProject and baseline Application for the v0.1.0
+regression. Prepare a separate copy of the profile for the candidate. Pin its
+Application to a reviewed Git commit that changes only the UI image reference
+in `profiles/browser-proof`. Use a [release selection][selection] for that
+revision with the signed candidate UI evidence and the v0.1.0 Gateway
+coordinates. Use an independently reviewed trust root for both releases.
+
+```sh
+bash scripts/check_browser_argo.sh \
+  --selection "$selection" --trusted-root "$reviewed_root" "$candidate_profile"
+```
+
+The selection must match the Application pin and the exact render. The check
+requires the v0.1.0 Gateway release, both baseline Browser API pins, and the
+qualified runtimes. Run the separate [transition gate](browser-transition-gate.md)
+when reviewing a promotion or rollback.
+
 ## Run in disposable kind
 
 Use a fresh `edgeagent-browser-argo-local` cluster with the provider's
@@ -47,6 +66,14 @@ run the proof with the approved private kubeconfig:
 bash scripts/run_browser_argo_proof.sh "$kubeconfig" > browser-argo-evidence.json
 ```
 
+For a fresh, authorized candidate qualification, pass the same profile,
+selection and root used offline:
+
+```sh
+bash scripts/run_browser_argo_proof.sh "$kubeconfig" \
+  "$candidate_profile" "$selection" "$reviewed_root" > browser-argo-evidence.json
+```
+
 The runner scopes all Kubernetes operations to the dedicated context. It
 creates the synthetic Secrets and applies the AppProject and Application as
 the test operator. It checks that Argo CD observes the desired revision while
@@ -59,7 +86,8 @@ The operator then submits an explicit sync request for the allowed Application.
 The proof checks the controller's reported exact revision and the resource
 tracking annotations. The [existing probe](browser-kind-proof.md) then uses
 the proxy Service on one HTTPS origin and checks loopback isolation from the
-separate UI pod. It verifies both running release digests.
+separate UI pod. It verifies the full running image references against the
+verified release selection and records the image, tag, and source bindings.
 
 The [v0.1.0 qualification](evidence/browser-argo-v0.1.0.json) resumed on the
 same disposable target after applying the provider's RBAC-aware discovery fix.
@@ -77,3 +105,4 @@ removal procedure governs disposal of the cluster and its fixture state.
 
 [decision]: ../decisions/0005-scope-browser-reconciliation-to-one-namespace.md
 [provider]: https://github.com/stanimirivanov/k8s-infrastructure/blob/0eeeacb908e4076f39275ec8b2bfc98123549db0/docs/delegated-argo.md
+[selection]: ../../tests/fixtures/browser-transition-v0.1.0.json
