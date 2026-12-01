@@ -89,13 +89,14 @@ Run:
 
 ```text
 uv sync --locked
+bash scripts/install_profile_tools.sh .local/profile-tools
 make validate
 ```
 
-`make validate` currently runs formatting, linting, type checking, unit tests,
-and local documentation-link validation. The first manifests MUST add pinned
-rendering, Kubernetes schema, policy, and secret-scanning checks to this command
-and CI in the same pull request.
+`make validate` runs formatting, linting, type checking, repository tests,
+and local documentation-link validation. It also checks the browser proof's
+deterministic render, Kubernetes schemas, policy, secrets and signed releases.
+The installation step fetches checksum-pinned inputs before offline validation.
 
 When a required check cannot run, report it as **not run**, including the exact
 command, blocker, safe attempts, evidence that did run, residual risk, and where

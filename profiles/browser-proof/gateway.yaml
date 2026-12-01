@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: browser-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: browser-gateway}
+  template:
+    metadata:
+      labels: {app: browser-gateway}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: gateway
+          image: ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130
+          args: [serve-browser]
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          env:
+            - {name: EDGEAGENT_GATEWAY_BROWSER_AUTH_MODE, value: session}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_LISTEN, value: "127.0.0.1:8081"}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_ORIGIN, value: "https://browser-proof.test"}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_SCOPE, value: browser-proof}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_AUDIENCE, value: "11111111111111111111111111111111"}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_API_AUDIENCE, value: browser-proof}
+            - name: EDGEAGENT_GATEWAY_BROWSER_ISSUER
+              value: https://identity.invalid/realms/browser-proof
+            - name: EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_URL
+              value: https://identity.invalid/realms/browser-proof/protocol/openid-connect/token/introspect
+            - {name: EDGEAGENT_GATEWAY_BROWSER_INTROSPECTION_CLIENT_ID, value: proof-introspection}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_LOGIN_CLIENT_ID, value: proof-browser}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_SUBJECTS, value: '["invented-operator"]'}
+            - {name: EDGEAGENT_GATEWAY_PROJECTOR_URL, value: "http://127.0.0.1:19090"}
+            - {name: EDGEAGENT_GATEWAY_BROWSER_RESEARCH_SCHEMA, value: research_browser_proof}
+            - name: EDGEAGENT_GATEWAY_BROWSER_RESEARCH_BINARY
+              value: /edgeagent-owner/edgeagent-research
+            - name: EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_BINARY
+              value: /edgeagent-owner/edgeagent-market-data
+            - {name: EDGEAGENT_GATEWAY_BROWSER_MARKET_DATA_ROOT, value: /var/edgeagent/market-data}
+          envFrom:
+            - secretRef: {name: browser-proof-settings}
+          volumeMounts:
+            - {name: market-fixture, mountPath: /var/edgeagent/market-data}
+        - name: proxy
+          image: docker.io/library/nginx@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55
+          command: [nginx, -g, "daemon off;"]
+          ports:
+            - {name: https, containerPort: 8443}
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 96Mi}
+          readinessProbe:
+            httpGet: {scheme: HTTPS, path: /healthz, port: https}
+          livenessProbe:
+            tcpSocket: {port: https}
+          volumeMounts:
+            - {name: proxy-config, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true}
+            - {name: test-tls, mountPath: /etc/browser-proof-tls, readOnly: true}
+            - {name: proxy-tmp, mountPath: /tmp}
+      volumes:
+        - {name: market-fixture, emptyDir: {sizeLimit: 16Mi}}
+        - {name: proxy-tmp, emptyDir: {sizeLimit: 16Mi}}
+        - name: proxy-config
+          configMap: {name: browser-proxy}
+        - name: test-tls
+          secret: {secretName: browser-proof-tls}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: browser-gateway
+spec:
+  type: ClusterIP
+  selector: {app: browser-gateway}
+  ports:
+    - {name: https, port: 443, targetPort: https}

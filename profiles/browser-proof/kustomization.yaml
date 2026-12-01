@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: edgeagent-browser-proof
+resources:
+  - namespace.yaml
+  - gateway.yaml
+  - ui.yaml
+configMapGenerator:
+  - name: browser-proxy
+    files:
+      - nginx.conf

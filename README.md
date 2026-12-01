@@ -7,9 +7,8 @@
   for EdgeAgent environments.
 - It does not build EdgeAgent, provision clusters, install Argo CD, or contain
   credentials, kubeconfigs, provider state, or Secret values.
-- The repository is at foundation stage and intentionally contains no workload
-  manifests: current EdgeAgent binaries do not yet provide a long-running
-  runtime or deployment health contract.
+- The [browser routing proof](docs/development/browser-kind-proof.md) uses the
+  signed Gateway and UI releases in a disposable Kubernetes profile.
 - `make validate` runs the locked, offline repository checks on Linux.
 - M09 will add one thin, rendered, policy-checked portable Kubernetes profile
   before any managed-cloud profile is claimed as supported.
@@ -39,14 +38,9 @@ The binding boundary is documented in
 
 ## Status
 
-The foundation establishes governance and Linux validation only. It
-does not imply that an EdgeAgent deployment profile exists. A real profile
-requires source-owned contracts for long-running process behavior, ports,
-health, graceful termination, configuration, dependencies, storage, identity,
-and resources.
-
-No live cluster, Argo CD Application, namespace, registry artifact, credential,
-or cloud resource is created or changed by this repository foundation.
+The browser proof covers the same-origin route and the signed-out Gateway
+response. Portable deployment still requires supported dependency and runtime
+contracts, reconciliation, and target-profile conformance.
 
 ## Planned layout
 
@@ -58,14 +52,14 @@ applications/              # independently reconciled dependency/workload apps
 environments/
   local/                   # portable local profile
   managed-<provider>/      # one qualified managed profile at a time
-policies/                  # promotion and rendered-resource policy
+profiles/browser-proof/    # disposable browser routing proof
+policy/                    # release and rendered-resource policy
 scripts/                   # small offline validation/orchestration helpers
 tests/                     # deterministic harness and manifest tests
 ```
 
-The first profile will establish whether Kustomize, Helm, or a composition of
-both best expresses the concrete workload. This foundation does not select a
-packaging tool before manifests exist.
+The browser proof renders with Kustomize via the pinned Kubernetes CLI.
+See [ADR-0004](docs/decisions/0004-validate-browser-profile-offline.md).
 
 ## Development
 
@@ -81,6 +75,7 @@ Install and run all checks:
 
 ```text
 uv sync --locked
+bash scripts/install_profile_tools.sh .local/profile-tools
 make validate
 ```
 
