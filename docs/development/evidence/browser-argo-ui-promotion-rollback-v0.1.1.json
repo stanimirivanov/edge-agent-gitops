@@ -1,0 +1,335 @@
+{
+  "stages": [
+    {
+      "kindContext": "kind-edgeagent-browser-argo-local",
+      "renderedSha256": "d3922d4cf0ab759988e840d3a1c2a19789ee6665a4239c616876ffa9b964ce17",
+      "kubernetesVersion": "v1.35.0",
+      "runningImages": [
+        {
+          "name": "gateway",
+          "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+        },
+        {
+          "name": "ui",
+          "image": "sha256:1c6add07d053d0be961faafcc187d3300bea57aeb38f99a51a6bab544c22de3b",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+        }
+      ],
+      "sameOrigin": {
+        "research": 200,
+        "session": 401,
+        "response": "sign_in_required",
+        "cacheControl": "no-store"
+      },
+      "separatePod": {
+        "proxyPortReachable": true,
+        "gatewayListenerReachable": false
+      },
+      "stage": "baseline",
+      "namespace": "edgeagent-browser-argo-apps",
+      "argo": {
+        "application": "signed-browser-v010",
+        "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+        "operation": "manual",
+        "prune": false,
+        "sync": "Synced",
+        "health": "Healthy",
+        "operationPhase": "Succeeded",
+        "trackedResources": 5
+      },
+      "releaseSelection": {
+        "profileTree": "29559635b4b3d8a710d4b0989d087738d66f55d3",
+        "images": {
+          "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+          "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+        },
+        "releaseTags": {
+          "gateway": "v0.1.0",
+          "ui": "v0.1.0"
+        },
+        "sourceRevisions": {
+          "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+          "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+        }
+      }
+    },
+    {
+      "kindContext": "kind-edgeagent-browser-argo-local",
+      "renderedSha256": "9b212cb81dddb2ba9d3d0bb5b36636b5dc12a0e6a1219e38070854ff8f1dc76b",
+      "kubernetesVersion": "v1.35.0",
+      "runningImages": [
+        {
+          "name": "gateway",
+          "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+        },
+        {
+          "name": "ui",
+          "image": "sha256:dc9db30ea440345fc056a9227565175646124446a7e71ddbab21d5b1d73a363a",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317"
+        }
+      ],
+      "sameOrigin": {
+        "research": 200,
+        "session": 401,
+        "response": "sign_in_required",
+        "cacheControl": "no-store"
+      },
+      "separatePod": {
+        "proxyPortReachable": true,
+        "gatewayListenerReachable": false
+      },
+      "stage": "promotion",
+      "argo": {
+        "application": "signed-browser-v010",
+        "revision": "7ab1614b612e1e8284edda4453e2ee94e2cf077e",
+        "before": "OutOfSync",
+        "operation": "manual",
+        "prune": false,
+        "sync": "Synced",
+        "health": "Healthy",
+        "operationPhase": "Succeeded",
+        "trackedResources": 5,
+        "beforeManualSync": {
+          "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+          "images": [
+            {
+              "name": "gateway",
+              "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+              "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+            },
+            {
+              "name": "ui",
+              "image": "sha256:1c6add07d053d0be961faafcc187d3300bea57aeb38f99a51a6bab544c22de3b",
+              "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+            }
+          ]
+        }
+      },
+      "releaseSelection": {
+        "profileTree": "22af65076e18e8640d14d864db08ba528f75c82a",
+        "images": {
+          "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+          "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317"
+        },
+        "releaseTags": {
+          "gateway": "v0.1.0",
+          "ui": "v0.1.1"
+        },
+        "sourceRevisions": {
+          "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+          "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+        }
+      }
+    },
+    {
+      "kindContext": "kind-edgeagent-browser-argo-local",
+      "renderedSha256": "d3922d4cf0ab759988e840d3a1c2a19789ee6665a4239c616876ffa9b964ce17",
+      "kubernetesVersion": "v1.35.0",
+      "runningImages": [
+        {
+          "name": "gateway",
+          "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+        },
+        {
+          "name": "ui",
+          "image": "sha256:1c6add07d053d0be961faafcc187d3300bea57aeb38f99a51a6bab544c22de3b",
+          "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+        }
+      ],
+      "sameOrigin": {
+        "research": 200,
+        "session": 401,
+        "response": "sign_in_required",
+        "cacheControl": "no-store"
+      },
+      "separatePod": {
+        "proxyPortReachable": true,
+        "gatewayListenerReachable": false
+      },
+      "stage": "rollback",
+      "argo": {
+        "application": "signed-browser-v010",
+        "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+        "before": "OutOfSync",
+        "operation": "manual",
+        "prune": false,
+        "sync": "Synced",
+        "health": "Healthy",
+        "operationPhase": "Succeeded",
+        "trackedResources": 5,
+        "beforeManualSync": {
+          "revision": "7ab1614b612e1e8284edda4453e2ee94e2cf077e",
+          "images": [
+            {
+              "name": "gateway",
+              "image": "sha256:2a7261320a593265c0409418fdc55f30a66a0fe6920f763ced52f383571888ae",
+              "imageID": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130"
+            },
+            {
+              "name": "ui",
+              "image": "sha256:dc9db30ea440345fc056a9227565175646124446a7e71ddbab21d5b1d73a363a",
+              "imageID": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317"
+            }
+          ]
+        }
+      },
+      "releaseSelection": {
+        "profileTree": "29559635b4b3d8a710d4b0989d087738d66f55d3",
+        "images": {
+          "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+          "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+        },
+        "releaseTags": {
+          "gateway": "v0.1.0",
+          "ui": "v0.1.0"
+        },
+        "sourceRevisions": {
+          "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+          "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+        }
+      }
+    }
+  ],
+  "promotionGate": {
+    "operation": "promote",
+    "profile": "browser-argo",
+    "current": {
+      "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+      "profileTree": "29559635b4b3d8a710d4b0989d087738d66f55d3",
+      "images": {
+        "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+      },
+      "releaseTags": {
+        "gateway": "v0.1.0",
+        "ui": "v0.1.0"
+      },
+      "sourceRevisions": {
+        "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+        "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+      }
+    },
+    "target": {
+      "revision": "7ab1614b612e1e8284edda4453e2ee94e2cf077e",
+      "profileTree": "22af65076e18e8640d14d864db08ba528f75c82a",
+      "images": {
+        "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317"
+      },
+      "releaseTags": {
+        "gateway": "v0.1.0",
+        "ui": "v0.1.1"
+      },
+      "sourceRevisions": {
+        "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+        "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+      }
+    },
+    "compatiblePairs": [
+      {
+        "gateway": "sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23",
+        "browserApiContracts": {
+          "edgeagent.gateway.browser.research-outcome": [
+            "1.0.0",
+            "834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0"
+          ],
+          "edgeagent.gateway.browser.session": [
+            "1.0.0",
+            "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+          ]
+        }
+      },
+      {
+        "gateway": "sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317",
+        "browserApiContracts": {
+          "edgeagent.gateway.browser.research-outcome": [
+            "1.0.0",
+            "834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0"
+          ],
+          "edgeagent.gateway.browser.session": [
+            "1.0.0",
+            "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+          ]
+        }
+      }
+    ]
+  },
+  "rollbackGate": {
+    "operation": "rollback",
+    "profile": "browser-argo",
+    "current": {
+      "revision": "7ab1614b612e1e8284edda4453e2ee94e2cf077e",
+      "profileTree": "22af65076e18e8640d14d864db08ba528f75c82a",
+      "images": {
+        "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317"
+      },
+      "releaseTags": {
+        "gateway": "v0.1.0",
+        "ui": "v0.1.1"
+      },
+      "sourceRevisions": {
+        "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+        "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+      }
+    },
+    "target": {
+      "revision": "7dd665d4a6c0ec8ae57e808ac8caaa916a2a38d0",
+      "profileTree": "29559635b4b3d8a710d4b0989d087738d66f55d3",
+      "images": {
+        "gateway": "ghcr.io/stanimirivanov/edge-agent-gateway@sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "ghcr.io/stanimirivanov/edge-agent-ui@sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23"
+      },
+      "releaseTags": {
+        "gateway": "v0.1.0",
+        "ui": "v0.1.0"
+      },
+      "sourceRevisions": {
+        "gateway": "1535181fe8f7698c41bf88688a2d056f0fb5b17e",
+        "ui": "395a07ef8d97fb4aa2f3950e1d2450544b42f2d3"
+      }
+    },
+    "compatiblePairs": [
+      {
+        "gateway": "sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "sha256:03b24843320b320c0a99e8cd2db2bb2c9f5a3d1658de231420091d6ac3f9b317",
+        "browserApiContracts": {
+          "edgeagent.gateway.browser.research-outcome": [
+            "1.0.0",
+            "834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0"
+          ],
+          "edgeagent.gateway.browser.session": [
+            "1.0.0",
+            "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+          ]
+        }
+      },
+      {
+        "gateway": "sha256:9fe46d66460cfd655b386cb4f17b7ee6ee99728821e5aeef98ff07b2a029d130",
+        "ui": "sha256:bca80a686ad516a06707f3a4b28b04143b1360dbe7da2e2c0ac43b13f7aaab23",
+        "browserApiContracts": {
+          "edgeagent.gateway.browser.research-outcome": [
+            "1.0.0",
+            "834a3eb812d0f631b9a8503a27d34f7268d06e83fd2f6b070adcbd1f61c514f0"
+          ],
+          "edgeagent.gateway.browser.session": [
+            "1.0.0",
+            "bc6ffe4232dbfeda02151dafd5e07aa58cd6313d92142c94a07b1d901bfb2458"
+          ]
+        }
+      }
+    ],
+    "currentState": {
+      "profile": "browser-argo",
+      "revision": "7ab1614b612e1e8284edda4453e2ee94e2cf077e",
+      "profileTree": "22af65076e18e8640d14d864db08ba528f75c82a",
+      "database": "absent"
+    },
+    "qualificationRevision": "467629e5cbcf3c825a4f036368cfa6bb6fc5caf2"
+  }
+}
